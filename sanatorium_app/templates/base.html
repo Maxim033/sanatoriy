@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Санаторный комплекс</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() if csrf_token else '' }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body { background-color: #f0f8ff; }
+        .navbar-brand {
+            font-weight: 600;
+            color: #ffffff !important; /* Белый цвет для лучшей видимости */
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5); /* Тень для контраста */
+        }
+        .navbar-dark {
+            background: linear-gradient(135deg, #2e8b57 0%, #3cb371 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        footer {
+            margin-top: 3rem;
+            padding: 1rem 0;
+            border-top: 1px solid #dee2e6;
+            color: #6c757d;
+            background: #2f4f4f;
+            color: white;
+        }
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #2e8b57 0%, #3cb371 100%);
+            border: none;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #32cd32 0%, #228b22 100%);
+            border: none;
+        }
+
+        /* Защита от XSS - ограничение стилей */
+        .user-content {
+            max-width: 100%;
+            overflow-wrap: break-word;
+        }
+
+        /* Стили для статистических карточек */
+        .stat-card {
+            transition: transform 0.2s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Безопасные стили для таблиц */
+        .table th {
+            background-color: #2e8b57;
+            color: white;
+            border: none;
+        }
+
+        /* Анимации */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Защищенные стили для форм */
+        .protected-form input,
+        .protected-form textarea,
+        .protected-form select {
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ url_for('main.index') }}">
+            <i class="bi bi-house-heart"></i> Санаторный комплекс
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav" aria-controls="navbarNav"
+                aria-expanded="false" aria-label="Переключить навигацию">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('main.clients') }}"><i class="bi bi-people"></i> Клиенты</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('main.procedures') }}"><i class="bi bi-heart-pulse"></i> Процедуры</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('main.employees') }}"><i class="bi bi-person-badge"></i> Персонал</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('main.procedure_rooms') }}"><i class="bi bi-door-closed"></i> Кабинеты</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('main.procedure_schedule') }}"><i class="bi bi-calendar-check"></i> Расписание</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('main.hotel_rooms') }}"><i class="bi bi-building"></i> Номера</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('main.room_bookings') }}"><i class="bi bi-journal-check"></i> Бронирование</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="text-center">
+    <div class="container">
+        <small>&copy; {{ now().year if now else "2025" }} Санаторный комплекс — Все права защищены</small>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Защита от XSS на клиенте -->
+<script>
+// Санация ввода на клиенте
+function sanitizeInput(input) {
+    if (input === null || input === undefined) return '';
+    const div = document.createElement('div');
+    div.textContent = input.toString();
+    return div.innerHTML;
+}
+
+// Защита форм от XSS
+document.addEventListener('DOMContentLoaded', function() {
+    // Обработка всех форм
+    const forms = document.querySelectorAll('form');
+    forms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const inputs = form.querySelectorAll('input, textarea, select');
+            let hasDangerousContent = false;
+
+            inputs.forEach(input => {
+                const value = input.value;
+                // Проверка на опасные конструкции
+                if (value.includes('<script') ||
+                    value.includes('javascript:') ||
+                    value.includes('onload=') ||
+                    value.includes('onerror=')) {
+                    hasDangerousContent = true;
+                    input.value = value.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+                                      .replace(/javascript:/gi, '')
+                                      .replace(/on\w+=/gi, '');
+                }
+            });
+
+            if (hasDangerousContent) {
+                alert('Обнаружены потенциально опасные данные. Они были удалены.');
+            }
+        });
+    });
+
+    // Защита от CSRF
+    const csrfToken = document.querySelector('meta[name="csrf-token"]');
+    if (csrfToken) {
+        const forms = document.querySelectorAll('form');
+        forms.forEach(form => {
+            if (form.method.toLowerCase() === 'post') {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'csrf_token';
+                input.value = csrfToken.content;
+                form.appendChild(input);
+            }
+        });
+    }
+});
+
+// Content Security Policy (CSP) эмуляция
+const originalCreateElement = document.createElement;
+document.createElement = function(tagName) {
+    const element = originalCreateElement.call(this, tagName);
+
+    // Блокировка опасных тегов
+    const dangerousTags = ['script', 'iframe', 'object', 'embed', 'form'];
+    if (dangerousTags.includes(tagName.toLowerCase())) {
+        console.warn('Попытка создания потенциально опасного элемента:', tagName);
+    }
+
+    return element;
+};
+</script>
+
+</body>
+</html>

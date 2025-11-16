@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="bi bi-people"></i> Клиенты</h2>
+
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addClientModal">
+        <i class="bi bi-person-plus"></i> Добавить клиента
+    </button>
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Список клиентов</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>ФИО</th>
+                            <th>Телефон</th>
+                            <th>Email</th>
+                            <th>Возраст</th>
+                            <th>Мед. история</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for client in clients %}
+                        <tr>
+                            <td>{{ client.id }}</td>
+                            <td>
+                                <strong>{{ client.full_name }}</strong>
+                                {% if client.passport_data %}
+                                <br><small class="text-muted">{{ client.passport_data }}</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ client.phone }}</td>
+                            <td>{{ client.email or '-' }}</td>
+                            <td>{{ client.age }} лет</td>
+                            <td>
+                                {% if client.medical_history %}
+                                <button class="btn btn-sm btn-info" data-bs-toggle="popover" 
+                                        title="Медицинская история" 
+                                        data-bs-content="{{ client.medical_history }}">
+                                    Просмотр
+                                </button>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно добавления клиента -->
+<div class="modal fade" id="addClientModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form method="post" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Новый клиент</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <input class="form-control mb-2" name="last_name" placeholder="Фамилия" required>
+                    </div>
+                    <div class="col-md-4">
+                        <input class="form-control mb-2" name="first_name" placeholder="Имя" required>
+                    </div>
+                    <div class="col-md-4">
+                        <input class="form-control mb-2" name="middle_name" placeholder="Отчество">
+                    </div>
+                </div>
+                <input class="form-control mb-2" type="tel" name="phone" placeholder="Телефон" required>
+                <input class="form-control mb-2" type="email" name="email" placeholder="Email">
+                <input class="form-control mb-2" type="date" name="birth_date" required>
+                <input class="form-control mb-2" name="address" placeholder="Адрес">
+                <input class="form-control mb-2" name="passport_data" placeholder="Паспортные данные">
+                <textarea class="form-control mb-2" name="medical_history" placeholder="Медицинская история" rows="3"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Инициализация popover'ов для медицинской истории
+document.addEventListener('DOMContentLoaded', function() {
+    var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'))
+    var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
+        return new bootstrap.Popover(popoverTriggerEl)
+    })
+});
+</script>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="bi bi-journal-check"></i> Бронирование номеров</h2>
+
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addBookingModal">
+        <i class="bi bi-plus-circle"></i> Создать бронирование
+    </button>
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Активные бронирования</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Клиент</th>
+                            <th>Номер</th>
+                            <th>Даты проживания</th>
+                            <th>Продолжительность</th>
+                            <th>Стоимость</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>{{ booking.id }}</td>
+                            <td>
+                                <strong>{{ booking.client.full_name }}</strong><br>
+                                <small class="text-muted">{{ booking.client.phone }}</small>
+                            </td>
+                            <td>
+                                Номер {{ booking.room.room_number }}<br>
+                                <small class="text-muted">{{ booking.room.room_type }}</small>
+                            </td>
+                            <td>
+                                <strong>{{ helper.format_date(booking.check_in_date) }}</strong><br>
+                                <small class="text-muted">до {{ helper.format_date(booking.check_out_date) }}</small>
+                            </td>
+                            <td>{{ booking.duration_days }} ночей</td>
+                            <td class="text-success">{{ helper.format_currency(booking.total_cost) }}</td>
+                            <td>
+                                <span class="badge {% if booking.status == 'confirmed' %}bg-primary
+                                                  {% elif booking.status == 'checked_in' %}bg-success
+                                                  {% elif booking.status == 'checked_out' %}bg-secondary
+                                                  {% else %}bg-danger{% endif %}">
+                                    {{ booking.status }}
+                                </span>
+                                {% if booking.special_requests %}
+                                <br><small class="text-muted" title="{{ booking.special_requests }}">📝 Есть особые пожелания</small>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно создания бронирования -->
+<div class="modal fade" id="addBookingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form method="post" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Новое бронирование</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">Клиент</label>
+                        <select class="form-select mb-2" name="client_id" required>
+                            {% for client in clients %}
+                            <option value="{{ client.id }}">{{ client.full_name }} ({{ client.phone }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Номер</label>
+                        <select class="form-select mb-2" name="room_id" required>
+                            {% for room in rooms %}
+                            <option value="{{ room.id }}" data-price="{{ room.price_per_night }}">
+                                Номер {{ room.room_number }} ({{ room.room_type }}) - {{ helper.format_currency(room.price_per_night) }}/ночь
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">Заезд</label>
+                        <input class="form-control mb-2" type="date" name="check_in_date" required id="check_in_date">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Выезд</label>
+                        <input class="form-control mb-2" type="date" name="check_out_date" required id="check_out_date">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">Статус</label>
+                        <select class="form-select mb-2" name="status">
+                            <option value="confirmed">Подтверждено</option>
+                            <option value="checked_in">Заселен</option>
+                            <option value="checked_out">Выселен</option>
+                            <option value="cancelled">Отменено</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Расчетная стоимость</label>
+                        <input class="form-control mb-2" type="text" id="calculated_cost" readonly>
+                    </div>
+                </div>
+                <textarea class="form-control mb-2" name="special_requests" placeholder="Особые пожелания" rows="3"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const checkInDate = document.getElementById('check_in_date');
+    const checkOutDate = document.getElementById('check_out_date');
+    const roomSelect = document.querySelector('select[name="room_id"]');
+    const calculatedCost = document.getElementById('calculated_cost');
+
+    function calculateCost() {
+        if (checkInDate.value && checkOutDate.value && roomSelect.value) {
+            const checkIn = new Date(checkInDate.value);
+            const checkOut = new Date(checkOutDate.value);
+            const days = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+
+            if (days > 0) {
+                const selectedOption = roomSelect.options[roomSelect.selectedIndex];
+                const pricePerNight = parseFloat(selectedOption.getAttribute('data-price'));
+                const totalCost = days * pricePerNight;
+                calculatedCost.value = totalCost.toLocaleString('ru-RU') + ' ₽ (' + days + ' ночей)';
+            } else {
+                calculatedCost.value = 'Проверьте даты';
+            }
+        } else {
+            calculatedCost.value = '';
+        }
+    }
+
+    checkInDate.addEventListener('change', calculateCost);
+    checkOutDate.addEventListener('change', calculateCost);
+    roomSelect.addEventListener('change', calculateCost);
+});
+</script>
+{% endblock %}

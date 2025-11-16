@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="bi bi-door-closed"></i> Процедурные кабинеты</h2>
+
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addRoomModal">
+        <i class="bi bi-plus-circle"></i> Добавить кабинет
+    </button>
+
+    <div class="row">
+        {% for room in rooms %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 {% if not room.is_available %}border-danger{% endif %}">
+                <div class="card-header {% if room.is_available %}bg-success{% else %}bg-danger{% endif %} text-white">
+                    <h5 class="mb-0">
+                        Кабинет {{ room.room_number }}
+                        {% if not room.is_available %}
+                        <span class="badge bg-warning">Недоступен</span>
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        <strong>Тип:</strong> {{ room.room_type }}<br>
+                        <strong>Вместимость:</strong> {{ room.capacity }} чел.<br>
+                        {% if room.equipment %}
+                        <strong>Оборудование:</strong> {{ room.equipment }}
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="card-footer">
+                    <small class="text-muted">
+                        {% if room.is_available %}
+                        <span class="text-success">✅ Доступен для записи</span>
+                        {% else %}
+                        <span class="text-danger">❌ Временно недоступен</span>
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Модальное окно добавления кабинета -->
+<div class="modal fade" id="addRoomModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Новый кабинет</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input class="form-control mb-2" name="room_number" placeholder="Номер кабинета" required>
+                <input class="form-control mb-2" name="room_type" placeholder="Тип кабинета" required>
+                <textarea class="form-control mb-2" name="equipment" placeholder="Оборудование" rows="3"></textarea>
+                <input class="form-control mb-2" type="number" name="capacity" placeholder="Вместимость" value="1" min="1">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="is_available" id="is_available" checked>
+                    <label class="form-check-label" for="is_available">Доступен для записи</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

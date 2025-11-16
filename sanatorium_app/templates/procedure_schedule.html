@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="bi bi-calendar-check"></i> Расписание процедур</h2>
+
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addScheduleModal">
+        <i class="bi bi-plus-circle"></i> Запланировать процедуру
+    </button>
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Запланированные процедуры</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Время</th>
+                            <th>Процедура</th>
+                            <th>Клиент</th>
+                            <th>Кабинет</th>
+                            <th>Сотрудник</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for schedule in schedules %}
+                        <tr>
+                            <td>
+                                <strong>{{ helper.format_datetime(schedule.start_time) }}</strong><br>
+                                <small class="text-muted">до {{ helper.format_datetime(schedule.end_time) }}</small>
+                            </td>
+                            <td>
+                                {{ schedule.procedure.name }}<br>
+                                <small class="text-muted">{{ helper.format_currency(schedule.procedure.cost) }}</small>
+                            </td>
+                            <td>{{ schedule.client.full_name if schedule.client else '-' }}</td>
+                            <td>{{ schedule.room.room_number }}</td>
+                            <td>{{ schedule.employee.full_name }}</td>
+                            <td>
+                                <span class="badge {% if schedule.status == 'scheduled' %}bg-primary
+                                                  {% elif schedule.status == 'in_progress' %}bg-warning
+                                                  {% elif schedule.status == 'completed' %}bg-success
+                                                  {% else %}bg-danger{% endif %}">
+                                    {{ schedule.status }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно планирования процедуры -->
+<div class="modal fade" id="addScheduleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form method="post" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Запланировать процедуру</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">Кабинет</label>
+                        <select class="form-select mb-2" name="room_id" required>
+                            {% for room in rooms %}
+                            <option value="{{ room.id }}">Кабинет {{ room.room_number }} ({{ room.room_type }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Сотрудник</label>
+                        <select class="form-select mb-2" name="employee_id" required>
+                            {% for employee in employees %}
+                            <option value="{{ employee.id }}">{{ employee.full_name }} ({{ employee.position }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">Процедура</label>
+                        <select class="form-select mb-2" name="procedure_id" required>
+                            {% for procedure in procedures %}
+                            <option value="{{ procedure.id }}">{{ procedure.name }} ({{ helper.format_currency(procedure.cost) }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Клиент</label>
+                        <select class="form-select mb-2" name="client_id" required>
+                            {% for client in clients %}
+                            <option value="{{ client.id }}">{{ client.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">Начало</label>
+                        <input class="form-control mb-2" type="datetime-local" name="start_time" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Окончание</label>
+                        <input class="form-control mb-2" type="datetime-local" name="end_time" required>
+                    </div>
+                </div>
+                <label class="form-label">Статус</label>
+                <select class="form-select mb-2" name="status">
+                    <option value="scheduled">Запланировано</option>
+                    <option value="in_progress">В процессе</option>
+                    <option value="completed">Завершено</option>
+                    <option value="cancelled">Отменено</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

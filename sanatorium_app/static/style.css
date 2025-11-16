@@ -1,0 +1,145 @@
+:root {
+    --primary-color: #2e8b57;
+    --secondary-color: #3cb371;
+    --accent-color: #228b22;
+    --light-color: #f0f8ff;
+    --dark-color: #2f4f4f;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background-color: var(--light-color);
+    color: #333;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar-dark {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+}
+
+.navbar-brand {
+    font-weight: 600;
+    color: white !important;
+}
+
+.navbar a {
+    color: white;
+    margin-right: 1rem;
+    text-decoration: none;
+}
+
+.navbar a:hover {
+    color: #e8f5e8 !important;
+}
+
+.container {
+    flex: 1;
+    padding: 2rem;
+}
+
+footer {
+    background: var(--dark-color);
+    color: white;
+    text-align: center;
+    padding: 1rem;
+    margin-top: auto;
+}
+
+.card {
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border: none;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    border: none;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #32cd32 0%, var(--accent-color) 100%);
+    border: none;
+}
+
+.employee-list .badge {
+    font-size: 0.8em;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(46, 139, 87, 0.1);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.employee-card {
+    border: 1px solid #dee2e6;
+    transition: all 0.2s ease;
+}
+
+.employee-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 5px rgba(46, 139, 87, 0.3);
+}
+
+.employee-card.selected {
+    background-color: #e8f5e8;
+    border-color: var(--primary-color);
+}
+
+.employee-card.border-warning {
+    border-color: #ffc107 !important;
+    background-color: #fffbf0;
+}
+
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.availability-busy {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.availability-free {
+    color: #198754;
+}
+
+/* Стили для статистических карточек */
+.stat-card {
+    transition: transform 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+/* Стили для модальных окон */
+.modal-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    color: white;
+}
+
+/* Стили для таблиц */
+.table th {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+}
+
+/* Анимации */
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
